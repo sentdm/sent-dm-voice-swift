@@ -136,6 +136,28 @@ final class ClientTests: XCTestCase {
         await client.destroy()
     }
 
+    func testACallTheProviderEndsTwiceEndsOnceForTheApp() async throws {
+        let (client, adapter, _) = SentVoiceClient.testClient()
+        try await client.register()
+        let clientEvents = Recorder<ClientEvent>()
+        client.on { clientEvents.append($0) }
+        let call = try await client.connect(to: "+14155551234")
+        let callEvents = Recorder<CallEvent>()
+        call.on { callEvents.append($0) }
+        adapter.report("call_1", .connected)
+
+        try await client.unregister()
+        let ended = call.endedTime
+        adapter.report("call_1", .disconnected(state: .failed, error: nil))
+        XCTAssertNil(call.apply(.disconnected(state: .failed, error: nil), at: .distantFuture))
+
+        XCTAssertEqual(callEvents.events, [.connected, .disconnected(state: .completed, error: nil)])
+        XCTAssertEqual(clientEvents.events.filter { $0 == .activeCallChanged(nil) }.count, 1)
+        XCTAssertEqual(call.state, .completed)
+        XCTAssertEqual(call.endedTime, ended)
+        await client.destroy()
+    }
+
     func testUnregisterHangsUpAndTellsTheProvider() async throws {
         let (client, adapter, _) = SentVoiceClient.testClient()
         let events = Recorder<ClientEvent>()

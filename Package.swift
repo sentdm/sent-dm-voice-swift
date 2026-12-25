@@ -12,7 +12,7 @@ let package = Package(
         .library(name: "SentVoiceCore", targets: ["SentVoiceCore"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/sinch/sinch-ios-sdk-spm.git", exact: "5.47.17"),
+        .package(url: "https://github.com/sinch/sinch-ios-sdk-spm.git", exact: "5.49.9"),
     ],
     targets: [
         .target(name: "SentVoiceCore"),
